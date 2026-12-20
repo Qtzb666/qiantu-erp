@@ -590,9 +590,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                     <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;flowFilter='in';renderFlow()">入库</button>
                     <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;flowFilter='out';renderFlow()">出库</button>
                     <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;flowFilter='ex';renderFlow()" style="background:#8a6d1f;">♻ 换新</button>
-                    <span class="text-muted">从</span><input id="flowDtFrom" type="date" style="width:auto;padding:4px 8px;" onchange="flowCurrentPage=1;renderFlow()">
-                    <span class="text-muted">至</span><input id="flowDtTo" type="date" style="width:auto;padding:4px 8px;" onchange="flowCurrentPage=1;renderFlow()">
-                    <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;document.getElementById('flowDtFrom').value='';document.getElementById('flowDtTo').value='';flowCustomerFilter=null;flowCustomerFilterField=null;document.getElementById('globalSearchInput').value='';renderFlow()">清除</button>
+                    <span class="text-muted">从</span><input id="flowDtFrom" type="date" style="width:auto;padding:4px 8px;" onchange="flowCurrentPage=1;refreshFlowFilterOptions();renderFlow()">
+                    <span class="text-muted">至</span><input id="flowDtTo" type="date" style="width:auto;padding:4px 8px;" onchange="flowCurrentPage=1;refreshFlowFilterOptions();renderFlow()">
+                    <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;document.getElementById('flowDtFrom').value='';document.getElementById('flowDtTo').value='';flowCustomerFilter=null;flowCustomerFilterField=null;document.getElementById('globalSearchInput').value='';refreshFlowFilterOptions();renderFlow()">清除</button>
                     <button class="btn btn-print btn-sm" onclick="printFlow()">🖨️ 打印</button>
                     <button class="btn btn-blue btn-sm" onclick="exportXlsx()">⬇ XLSX（含利润说明）</button>
                     <label class="btn btn-green btn-sm" style="cursor:pointer;width:auto;"><input type="file" accept=".xlsx,.xls" style="display:none;" onchange="importXlsx(event)">⬆ 导入</label>
@@ -604,7 +604,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                     <div class="field" style="flex:0 1 160px;"><label>筛选品类</label><select id="flowFilterCat" onchange="flowCurrentPage=1;flowFilterNameChange()"><option value="">全部品类</option></select></div>
                     <div class="field" style="flex:0 1 160px;"><label>筛选品名</label><select id="flowFilterName" onchange="flowCurrentPage=1;renderFlow()"><option value="">全部品名</option></select></div>
                     <div class="field global-search-field"><label>🔍 全局搜索</label><input id="globalSearchInput" type="text" placeholder="单号/品类/品名/客户/电话/来源/备注/变化量" oninput="flowCurrentPage=1;renderFlow()"></div>
-                    <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;document.getElementById('flowFilterCat').value='';document.getElementById('flowFilterName').value='';flowCustomerFilter=null;flowCustomerFilterField=null;document.getElementById('globalSearchInput').value='';flowFilterNameChange();renderFlow();">清除筛选</button>
+                    <button class="btn btn-gray btn-sm" onclick="flowCurrentPage=1;document.getElementById('flowFilterCat').value='';document.getElementById('flowFilterName').value='';flowCustomerFilter=null;flowCustomerFilterField=null;document.getElementById('globalSearchInput').value='';refreshFlowFilterOptions();flowFilterNameChange();">清除筛选</button>
                     <span class="filter-summary" id="flowFilterSummary">共 0 条</span>
                 </div>
                 <div style="overflow-x:auto;" class="flow-table-wrap">
@@ -612,7 +612,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                         <thead>
                             <tr>
                                 <th style="width:30px; text-align:center;"><input type="checkbox" id="flowSelectAll" onchange="toggleAllFlows(this.checked)" title="全选本页"></th>
-                                <th style="width:34px;">#</th><th style="width:108px;" title="创建时间（下方小字为最后修改时间）">时间</th><th style="width:112px;">单号</th><th style="width:64px;">类型</th><th style="width:50px;">品类</th><th style="width:100px;">品名</th><th style="width:148px;">📊 库存变化</th><th style="width:56px;">售价</th><th style="width:60px;">成本价</th><th style="width:82px;">金额</th><th style="width:96px;">客户/电话</th><th style="width:98px;">付款</th><th style="width:62px;">实付</th><th style="width:88px;">欠款</th><th style="width:96px;">备注</th><th style="width:74px;">操作</th>
+                                <th style="width:34px;">#</th><th style="width:108px;" title="创建时间（下方小字为最后修改时间）">时间</th><th style="width:112px;">单号</th><th style="width:64px;">类型</th><th style="width:50px;">品类</th><th style="width:100px;">品名</th><th style="width:148px;">📊 库存变化</th><th style="width:56px;">售价</th><th style="width:60px;" title="出库成本价 = 实际消耗正库存成本 + 超卖部分按欠货加权均价折算；入库成本价 = 入库后账面均价（有正库存按累计加权均价，仍欠货按欠货加权均价）">成本价</th><th style="width:82px;">金额</th><th style="width:96px;">客户/电话</th><th style="width:98px;">付款</th><th style="width:62px;">实付</th><th style="width:88px;">欠款</th><th style="width:96px;">备注</th><th style="width:74px;">操作</th>
                             </tr>
                         </thead>
                         <tbody id="flowBody"><tr><td colspan="17" style="text-align:center;color:#999;">暂无数据</td></tr></tbody>
@@ -1437,21 +1437,40 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                     const fee = f.fee || 0;
                     const inUnitPrice = (f.total + fee) / f.w;
                     let inW = f.w; let coverProfit = 0;
-                    if (state.shortW < 0) { const cover = Math.min(inW, -state.shortW); coverProfit = (state.shortPrice - inUnitPrice) * cover; state.shortW += cover; if (Math.abs(state.shortW) < 0.0001) state.shortW = 0; inW -= cover; }
+                    if (state.shortW < 0) { const cover = Math.min(inW, -state.shortW); coverProfit = (state.shortPrice - inUnitPrice) * cover; state.shortW += cover; if (Math.abs(state.shortW) < 0.0001) { state.shortW = 0; state.shortPrice = 0; } inW -= cover; }
                     if (inW > 0) { state.w += inW; state.cost += inW * inUnitPrice; }
                     f.margin = parseFloat(coverProfit.toFixed(4));
                     f.cost = parseFloat(((f.total || 0) + fee).toFixed(4));
-                    // ★ 新增：记录这笔入库完成后、该品名的"累计加权平均单价"（冲销超卖后的正库存均价）
-                    f.avgCostAfter = state.w > 0.0001 ? parseFloat((state.cost / state.w).toFixed(4)) : 0;
+                    // ★ 修复：入库完成后该品名的"账面加权均价"必须覆盖「冲销超卖后仍欠货」场景。
+                    // 有正库存 → 正库存累计加权均价；仍欠货 → 欠货加权均价 shortPrice（与 rebuildStock 负库存均价一致）；
+                    // 库存归零 → 0。此前只算正库存，超卖补货后 state.w=0 被误置 0，显示时回退成本单进价。
+                    const inBookAvg = state.w > 0.000001 ? state.cost / state.w
+                        : (state.shortW < -0.000001 ? state.shortPrice : 0);
+                    f.avgCostAfter = inBookAvg > 0 ? parseFloat(inBookAvg.toFixed(4)) : 0;
                 } else if (f.t === 'out') {
                     const unitPrice = f.sale / f.w;
                     let realProfit = 0; let realCost = 0; let outW = f.w;
-                    if (state.w > 0) { const consume = Math.min(outW, state.w); const avgCost = state.cost / state.w; realProfit = (unitPrice - avgCost) * consume; realCost += avgCost * consume; state.w -= consume; state.cost -= avgCost * consume; outW -= consume; }
-                    if (outW > 0) { realCost += outW * unitPrice; if (state.shortW === 0) { state.shortW = -outW; state.shortPrice = unitPrice; } else { const oldShortCost = state.shortW * state.shortPrice; const newShortCost = -outW * unitPrice; const totalShortW = state.shortW - outW; const totalShortCost = oldShortCost + newShortCost; state.shortPrice = totalShortCost / totalShortW; state.shortW = totalShortW; } }
+                    if (state.w > 0.000001) {
+                        const consume = Math.min(outW, state.w);
+                        const avgCost = state.cost / state.w;
+                        realProfit = (unitPrice - avgCost) * consume;
+                        realCost += avgCost * consume;
+                        state.w -= consume;
+                        state.cost -= avgCost * consume;
+                        if (state.w < 0.000001) { state.w = 0; state.cost = 0; }
+                        outW -= consume;
+                    }
+                    if (outW > 0.000001) {
+                        if (Math.abs(state.shortW) < 0.000001) { state.shortW = -outW; state.shortPrice = unitPrice; }
+                        else { const oldShortCost = state.shortW * state.shortPrice; const newShortCost = -outW * unitPrice; const totalShortW = state.shortW - outW; const totalShortCost = oldShortCost + newShortCost; state.shortPrice = totalShortCost / totalShortW; state.shortW = totalShortW; }
+                        // 超卖部分按本单形成的欠货加权均价计成本，不再用售价占位
+                        realCost += outW * state.shortPrice;
+                    }
                     // ♻️ 以旧换新：出库工费为门店实际收入，计入本单毛利（历史单据 fee 为空 → +0，不影响旧数据）
                     realProfit += (f.fee || 0);
                     f.margin = parseFloat(realProfit.toFixed(4));
                     f.cost = parseFloat(realCost.toFixed(4));
+                    f.costUnit = f.w > 0.000001 ? parseFloat((realCost / f.w).toFixed(4)) : 0;
                     f.avgCostAfter = state.w > 0.0001 ? parseFloat((state.cost / state.w).toFixed(4)) : 0;
                 }
             });
@@ -1947,7 +1966,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             let html = `<div class="profit-detail-header"><div class="no">${escHtml(f.no || '')}</div><div class="sub">${escHtml(f.cat || '')} · ${escHtml(f.name || '')} · ${escHtml((f.time || '').replace('T', ' ').slice(0, 16))}</div></div>`;
             const sameKey = D.flow.filter(x => x.cat === f.cat && x.name === f.name)
                 .sort((a, b) => { if (a.time !== b.time) return a.time.localeCompare(b.time); return a.id - b.id; });
-            let beforePosW = 0, beforeAvgCost = 0, beforeShortW = 0, beforeShortPrice = 0, afterTotalStock = 0, afterAvgCost = 0;
+            let beforePosW = 0, beforeAvgCost = 0, beforeShortW = 0, beforeShortPrice = 0, afterTotalStock = 0, afterAvgCost = 0, afterShortPrice = 0;
             const state = { w: 0, cost: 0, shortW: 0, shortPrice: 0 };
             for (const x of sameKey) {
                 if (x.id === f.id) {
@@ -1957,14 +1976,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 if (x.t === 'in') {
                     const inUnitX = (x.total + (x.fee || 0)) / x.w;
                     let inW = x.w;
-                    if (state.shortW < 0) { const cover = Math.min(inW, -state.shortW); state.shortW += cover; if (Math.abs(state.shortW) < 0.0001) state.shortW = 0; inW -= cover; }
+                    if (state.shortW < 0) { const cover = Math.min(inW, -state.shortW); state.shortW += cover; if (Math.abs(state.shortW) < 0.0001) { state.shortW = 0; state.shortPrice = 0; } inW -= cover; }
                     if (inW > 0) { state.w += inW; state.cost += inW * inUnitX; }
                 } else {
                     let outW = x.w; const up = x.sale / x.w;
                     if (state.w > 0) { const consume = Math.min(outW, state.w); const ac = state.cost / state.w; state.w -= consume; state.cost -= ac * consume; outW -= consume; }
                     if (outW > 0) { if (state.shortW === 0) { state.shortW = -outW; state.shortPrice = up; } else { const osc = state.shortW * state.shortPrice; const nsc = -outW * up; const tsw = state.shortW - outW; const tsc = osc + nsc; state.shortPrice = tsc / tsw; state.shortW = tsw; } }
                 }
-                if (x.id === f.id) { afterTotalStock = state.w + state.shortW; afterAvgCost = state.w > 0 ? state.cost / state.w : 0; break; }
+                if (x.id === f.id) {
+                    afterTotalStock = state.w + state.shortW;
+                    // 入库后账面均价：仍欠货时按欠货加权均价，与库存表负库存口径一致
+                    afterAvgCost = state.w > 0.000001 ? state.cost / state.w
+                        : (state.shortW < -0.000001 ? state.shortPrice : 0);
+                    afterShortPrice = state.shortPrice;
+                    break;
+                }
             }
             if (f.t === 'in') {
                 const inUnit = f.w > 0 ? ((f.total + (f.fee || 0)) / f.w) : 0;
@@ -1975,7 +2001,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                     <div class="profit-detail-row"><span class="lbl">入库金额</span><span class="val">${(f.total || 0).toFixed(2)} 元</span></div>
                     ${f.fee ? `<div class="profit-detail-row"><span class="lbl">工艺费</span><span class="val">${(f.fee).toFixed(2)} 元</span></div>` : ''}
                     <div class="profit-detail-row"><span class="lbl">本单进价</span><span class="val">${inUnit.toFixed(2)} 元/g</span></div>
-                    <div class="profit-detail-row"><span class="lbl">入库后均价</span><span class="val" style="color:#1a5f8a;font-weight:600;">${afterAvgCost > 0 ? afterAvgCost.toFixed(2) + ' 元/g' : '（无正库存，不适用）'}</span></div>`;
+                    <div class="profit-detail-row"><span class="lbl">入库后均价</span><span class="val" style="color:#1a5f8a;font-weight:600;">${afterAvgCost > 0 ? afterAvgCost.toFixed(2) + ' 元/g' + (afterTotalStock < -0.000001 ? '<span class="text-muted">（欠货加权均价）</span>' : '') : '（库存归零，不适用）'}</span></div>`;
                 if (coverW > 0.001) {
                     html += `<div class="profit-detail-section">💰 利润构成（补货冲销）</div>
                         <div class="profit-detail-row"><span class="lbl">冲销逻辑</span><span class="val">此单入库时，前面有超卖欠货未冲销</span></div>
@@ -1995,21 +2021,111 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 const consumedPos = Math.max(0, Math.min(f.w, beforePosW));
                 const shortPart = Math.max(0, f.w - consumedPos);
                 const profitOnPos = consumedPos * (unitPrice - beforeAvgCost);
+                const compositeUnit = f.w > 0 ? (consumedPos * beforeAvgCost + shortPart * (shortPart > 0 ? afterShortPrice : 0)) / f.w : 0;
                 html += `<div class="profit-detail-section">📤 出库信息</div>
                     <div class="profit-detail-row"><span class="lbl">出库克重</span><span class="val">${(f.w || 0).toFixed(2)} g</span></div>
                     <div class="profit-detail-row"><span class="lbl">售出单价</span><span class="val">${unitPrice.toFixed(2)} 元/g</span></div>
                     <div class="profit-detail-row"><span class="lbl">出库前库存</span><span class="val">${beforePosW.toFixed(2)} g</span></div>
                     <div class="profit-detail-row"><span class="lbl">出库前成本</span><span class="val" style="color:#8b4513;font-weight:600;">${beforeAvgCost.toFixed(2)} 元/g</span></div>
                     <div class="profit-detail-row"><span class="lbl">出库后库存</span><span class="val" style="color:${afterTotalStock < 0 ? '#b33c2f' : '#1e7e34'};">${afterTotalStock.toFixed(2)} g ${afterTotalStock < 0 ? '（超卖）' : ''}</span></div>
-                    <div class="profit-detail-row"><span class="lbl">出库后均价</span><span class="val" style="color:#1a5f8a;">${afterAvgCost > 0 ? afterAvgCost.toFixed(2) + ' 元/g' : '—'}</span></div>`;
+                    <div class="profit-detail-row"><span class="lbl">出库后均价</span><span class="val" style="color:#1a5f8a;">${afterAvgCost > 0 ? afterAvgCost.toFixed(2) + ' 元/g' : '—'}</span></div>
+                    <div class="profit-detail-row"><span class="lbl">本单综合成本价</span><span class="val" style="color:#8b4513;font-weight:600;">${f.w > 0 ? compositeUnit.toFixed(2) + ' 元/g' : '—'}</span></div>`;
                 html += `<div class="profit-detail-section">💰 利润构成</div>`;
                 if (beforePosW > 0) { html += `<div class="profit-detail-row"><span class="lbl">✅ 正库存部分</span><span class="val">${consumedPos.toFixed(2)} g × (${unitPrice.toFixed(2)} − ${beforeAvgCost.toFixed(2)}) = <b style="color:#1e7e34;">+${profitOnPos.toFixed(2)}</b></span></div>`; }
-                if (shortPart > 0) { html += `<div class="profit-detail-row"><span class="lbl">⏸️ 超卖部分</span><span class="val" style="color:#b33c2f;">${shortPart.toFixed(2)} g（无库存，利润记 0）<br><span style="color:#888;font-size:12px;">等后续补货时再结算</span></span></div>`; }
+                if (shortPart > 0) { html += `<div class="profit-detail-row"><span class="lbl">⏸️ 超卖部分</span><span class="val" style="color:#b33c2f;">${shortPart.toFixed(2)} g × 欠货加权均价 ${afterShortPrice.toFixed(2)} 元/g = ${(shortPart * afterShortPrice).toFixed(2)} 元<br><span style="color:#888;font-size:12px;">利润暂记 0，等后续补货冲销时按此欠货价结算</span></span></div>`; }
                 if (beforePosW <= 0 && shortPart === 0) { html += `<div class="profit-detail-row"><span class="lbl">说明</span><span class="val" style="color:#888;">此单无正库存可消耗，利润为 0</span></div>`; }
                 html += `<div class="profit-detail-row profit-detail-total"><span class="lbl">本单利润</span><span class="val" style="color:${marginVal >= 0 ? '#1e7e34' : '#b33c2f'};font-weight:700;font-size:16px;">${marginVal >= 0 ? '+' : ''}${marginVal.toFixed(2)} 元</span></div>`;
             }
             showModal('💰 利润构成明细', html, [{ text: '关闭', class: 'btn-gray', action: closeModal }], false);
         }
+
+        // ===== 超卖成本价统一口径（欠货加权均价）=====
+        // 出库成本价 =（实际消耗正库存成本 + 超卖克重 × 本单出库后欠货加权均价）/ 出库克重。
+        // 入库成本价 = 入库完成后该品名的账面加权均价：
+        //   有正库存 → 正库存累计加权均价；仍欠货 → 欠货加权均价 shortPrice（与 rebuildStock 负库存一致）；归零 → 回退本单进价。
+        // 两者共同遵守「超卖加权平均」业务规则，且与补货利润公式 (欠货均价 − 本单进价) × 冲销克重 对齐。
+        // 中间过程不做四舍五入，只在展示/导出时按 toFixed(2) 格式化，避免多层 toFixed(4) 造成累计误差。
+        const FLOW_COST_EPS = 0.000001;
+        function buildFlowCostUnitMap(flows) {
+            const stateMap = {};
+            const result = {};
+            const sorted = (flows || []).slice().sort((a, b) => {
+                if (a.time !== b.time) return String(a.time).localeCompare(String(b.time));
+                return (a.id || 0) - (b.id || 0);
+            });
+            sorted.forEach(f => {
+                if (!f || !f.id) return;
+                const key = f.cat + '|' + f.name;
+                const st = stateMap[key] || { w: 0, cost: 0, shortW: 0, shortPrice: 0 };
+                stateMap[key] = st;
+                if (f.t === 'in') {
+                    const inW = Math.abs(Number(f.w) || 0);
+                    const inUnit = inW > FLOW_COST_EPS ? ((Number(f.total) || 0) + (Number(f.fee) || 0)) / inW : 0;
+                    const shortWBefore = st.shortW;
+                    const shortPriceBefore = st.shortPrice;
+                    let remainW = inW;
+                    let coverW = 0;
+                    if (st.shortW < -FLOW_COST_EPS) {
+                        coverW = Math.min(remainW, -st.shortW);
+                        st.shortW += coverW;
+                        if (Math.abs(st.shortW) < FLOW_COST_EPS) { st.shortW = 0; st.shortPrice = 0; }
+                        remainW -= coverW;
+                    }
+                    if (remainW > FLOW_COST_EPS) { st.w += remainW; st.cost += remainW * inUnit; }
+                    // ★ 修复：超卖补货后仍欠货时，账面均价应为欠货加权均价，而不是 0 / 本单进价
+                    const bookAvg = st.w > FLOW_COST_EPS ? st.cost / st.w
+                        : (st.shortW < -FLOW_COST_EPS ? st.shortPrice : 0);
+                    result[f.id] = {
+                        t: 'in', unit: inUnit,
+                        costUnit: bookAvg > 0 ? bookAvg : inUnit,
+                        avgAfter: bookAvg,
+                        coverW: coverW,
+                        shortWBefore: shortWBefore, shortPriceBefore: shortPriceBefore,
+                        shortWAfter: st.shortW, shortPriceAfter: st.shortPrice,
+                        hasShortCover: coverW > FLOW_COST_EPS,
+                        hasShort: false
+                    };
+                } else if (f.t === 'out') {
+                    const outW = Math.abs(Number(f.w) || 0);
+                    const saleUnit = outW > FLOW_COST_EPS ? (Number(f.sale) || 0) / outW : 0;
+                    const beforeShortPrice = st.shortPrice;
+                    let remain = outW;
+                    let consumedPos = 0;
+                    let posCost = 0;
+                    if (st.w > FLOW_COST_EPS) {
+                        consumedPos = Math.min(remain, st.w);
+                        const avgCost = st.cost / st.w;
+                        posCost = avgCost * consumedPos;
+                        st.w -= consumedPos;
+                        st.cost -= posCost;
+                        if (st.w < FLOW_COST_EPS) { st.w = 0; st.cost = 0; }
+                        remain -= consumedPos;
+                    }
+                    if (remain > FLOW_COST_EPS) {
+                        if (Math.abs(st.shortW) < FLOW_COST_EPS) {
+                            st.shortW = -remain;
+                            st.shortPrice = saleUnit;
+                        } else {
+                            const oldShortCost = st.shortW * st.shortPrice;
+                            const newShortCost = -remain * saleUnit;
+                            const totalShortW = st.shortW - remain;
+                            st.shortPrice = (oldShortCost + newShortCost) / totalShortW;
+                            st.shortW = totalShortW;
+                        }
+                    }
+                    const shortUnitAfter = remain > FLOW_COST_EPS ? st.shortPrice : 0;
+                    const compositeUnit = outW > FLOW_COST_EPS ? (posCost + remain * shortUnitAfter) / outW : 0;
+                    result[f.id] = {
+                        t: 'out', saleUnit: saleUnit, costUnit: compositeUnit,
+                        posW: consumedPos, posUnit: consumedPos > FLOW_COST_EPS ? posCost / consumedPos : 0,
+                        shortW: remain, shortUnitBefore: beforeShortPrice, shortUnitAfter: shortUnitAfter,
+                        shortWAfter: st.shortW, hasShort: remain > FLOW_COST_EPS
+                    };
+                }
+            });
+            return result;
+        }
+        window.buildFlowCostUnitMap = buildFlowCostUnitMap;
 
         function renderFlow() {
             const tb = document.getElementById('flowBody');
@@ -2032,6 +2148,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             if (keyword) { const lowerKW = keyword.toLowerCase(); filteredItems = flowWithStock.filter(item => { const f = item.flow; const delta = item.afterStock - item.beforeStock; const deltaStr = (delta >= 0 ? '+' : '') + delta.toFixed(2) + 'g'; const fields = [f.no, f.cat, f.name, f.cus, f.buyer, f.tel, f.note, f.src, f.idNo, deltaStr]; return fields.some(field => field && field.toString().toLowerCase().includes(lowerKW)); }); }
             const displayItems = filteredItems.slice().sort((a, b) => { if (a.flow.time !== b.flow.time) return b.flow.time.localeCompare(a.flow.time); return b.flow.id - a.flow.id; });
             currentFlowArr = displayItems.map(item => item.flow);
+            // 成本价口径统一：基于完整流水回放，避免筛选/分页后上下文丢失
+            const costUnitMap = buildFlowCostUnitMap(D.flow);
             const totalItems = displayItems.length;
             const totalPages = Math.max(1, Math.ceil(totalItems / FLOW_PAGE_SIZE));
             if (flowCurrentPage > totalPages) flowCurrentPage = totalPages;
@@ -2054,7 +2172,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             controls.innerHTML = html;
             document.getElementById('flowJumpInput').max = totalPages; document.getElementById('flowJumpInput').value = flowCurrentPage;
             let totalInW = 0, totalOutW = 0, totalInAmount = 0, totalOutSale = 0, totalMargin = 0, totalPaid = 0, totalRemain = 0;
-            displayItems.forEach(item => { const f = item.flow; if (f.t === 'in') { totalInW += f.w; totalInAmount += f.total || 0; totalMargin += f.margin || 0; totalPaid += f.payPaid || 0; totalRemain += f.payRemain || 0; } else { totalOutW += f.w; totalOutSale += f.sale || 0; totalMargin += f.margin || 0; totalPaid += f.payPaid || 0; totalRemain += f.payRemain || 0; } });
+            let totalCostValue = 0, totalCostW = 0;
+            let totalSaleValue = 0, totalSaleW = 0;
+            displayItems.forEach(item => {
+                const f = item.flow;
+                if (f.t === 'in') { totalInW += f.w; totalInAmount += f.total || 0; totalMargin += f.margin || 0; totalPaid += f.payPaid || 0; totalRemain += f.payRemain || 0; }
+                else { totalOutW += f.w; totalOutSale += f.sale || 0; totalMargin += f.margin || 0; totalPaid += f.payPaid || 0; totalRemain += f.payRemain || 0; }
+                const info = costUnitMap[f.id]; const w = Math.abs(Number(f.w) || 0);
+                if (w > FLOW_COST_EPS && info && typeof info.costUnit === 'number') { totalCostValue += info.costUnit * w; totalCostW += w; }
+                // 售价合计均价：与各行列显示口径一致（入库为含工费的本单进价，出库为本单售价），按克重绝对值加权
+                if (w > FLOW_COST_EPS) {
+                    const rowUnit = f.t === 'in'
+                        ? (info && typeof info.unit === 'number' ? info.unit : (Number(f.total) || 0) / w)
+                        : (info && typeof info.saleUnit === 'number' ? info.saleUnit : (Number(f.sale) || 0) / w);
+                    if (typeof rowUnit === 'number' && Number.isFinite(rowUnit)) { totalSaleValue += rowUnit * w; totalSaleW += w; }
+                }
+            });
             if (!pageItems.length) { tb.innerHTML = '<tr><td colspan="17" style="text-align:center;color:#999;">暂无数据</td></tr>'; let summary = `共 0 条`; if (keyword) summary += ` | 🔍 搜索: "${escHtml(keyword)}"`; if (flowCustomerFilter) summary += ` | 客户筛选(${flowCustomerFilterField==='tel'?'电话':'姓名'}): ${escHtml(flowCustomerFilter)}`; document.getElementById('flowFilterSummary').textContent = summary; 
                 const selectAll = document.getElementById('flowSelectAll'); if (selectAll) selectAll.checked = false;
                 updateFlowSelectedInfo();
@@ -2071,35 +2204,56 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 const remain = Math.abs(f.payRemain || 0) > 0.01 ? (f.t === 'in' ? (f.payRemain > 0 ? '未付' : '多付') : (f.payRemain > 0 ? '欠付' : '多付')) + ' ' + Math.abs(f.payRemain).toFixed(2) : '-';
                 const cus = escHtml(f.cus || f.buyer || ''); const tel = escHtml(f.tel || '');
                 const createdAt = f.time || f.createdAt || f.time; const lastMod = f.lastModified || f.time;
+                const costInfo = costUnitMap[f.id] || {};
                 let amountDisplay = '', unitPriceDisplay = '', costPriceDisplay = '-';
                 if (f.t === 'in') {
-                    const unitPrice = f.w > 0 ? (f.total / f.w) : 0;
+                    const unitPrice = (typeof costInfo.unit === 'number') ? costInfo.unit : (f.w > 0 ? (f.total / f.w) : 0);
                     amountDisplay = `<span class="amount-negative">-${f.total.toFixed(2)}</span>`; unitPriceDisplay = unitPrice.toFixed(2);
                     if (f.fee) amountDisplay += `<br><span class="margin-text">工艺费 ${f.fee.toFixed(2)}</span>`;
                     if (f.margin && Math.abs(f.margin) > 0.01) { amountDisplay += `<br><span class="margin-text margin-clickable" style="color:#1e7e34;" onclick="event.stopPropagation();showFlowProfitDetail(${f.id})" title="点击查看利润构成">利 ${f.margin.toFixed(2)} ↗</span>`; }
-                    // ★ 改动：入库行的"成本价"= 入库后该品名累计加权均价（冲销超卖后的正库存均价）
-                    const avgAfter = (typeof f.avgCostAfter === 'number' && f.avgCostAfter > 0) ? f.avgCostAfter : unitPrice;
+                    // 入库行成本价 = 入库后账面均价；超卖补货后仍欠货时按欠货加权均价显示
+                    const avgAfter = (typeof costInfo.costUnit === 'number') ? costInfo.costUnit : unitPrice;
                     costPriceDisplay = avgAfter.toFixed(2);
-                    if (Math.abs(avgAfter - unitPrice) > 0.005) {
+                    if (costInfo.hasShortCover) {
+                        const tipParts = [
+                            `本单进价：${unitPrice.toFixed(2)} 元/g`,
+                            `补货前欠货：${Math.abs(costInfo.shortWBefore || 0).toFixed(2)}g × 欠货加权均价 ${(costInfo.shortPriceBefore || 0).toFixed(2)} 元/g`,
+                            `本次冲销：${(costInfo.coverW || 0).toFixed(2)}g`,
+                            `入库后账面均价：${avgAfter.toFixed(2)} 元/g`
+                        ];
+                        if ((costInfo.shortWAfter || 0) < -FLOW_COST_EPS) tipParts.push('仍欠货，按欠货加权均价计价（与库存表负库存均价一致）');
+                        else tipParts.push('欠货已冲销，按入库后正库存均价计价');
+                        costPriceDisplay += `<span class="avg-tag" title="${escHtml(tipParts.join('｜'))}">欠</span>`;
+                    } else if (Math.abs(avgAfter - unitPrice) > 0.005) {
                         costPriceDisplay += `<span class="avg-tag" title="本单进价：${unitPrice.toFixed(2)} 元/g｜显示的是入库后累计加权均价">均</span>`;
                     }
                 } else {
-                    const unitPrice = f.w > 0 ? (f.sale / f.w) : 0;
+                    const unitPrice = (typeof costInfo.saleUnit === 'number') ? costInfo.saleUnit : (f.w > 0 ? (f.sale / f.w) : 0);
                     const marginVal = (f.margin !== undefined && f.margin !== null) ? f.margin : 0;
                     amountDisplay = `<span class="amount-positive">+${f.sale.toFixed(2)}</span>`; unitPriceDisplay = unitPrice.toFixed(2);
                     if (Math.abs(marginVal) > 0.01) { amountDisplay += `<br><span class="margin-text margin-clickable" style="color:#1e7e34;" onclick="event.stopPropagation();showFlowProfitDetail(${f.id})" title="点击查看利润构成">利 ${marginVal.toFixed(2)} ↗</span>`; }
                     if (f.fee) amountDisplay += `<br><span class="margin-text">工费 ${f.fee.toFixed(2)}</span>`;
-                    if (isExFlow(f)) {
-                        // 换新单：成本价取实际消耗成本（毛利已含工费，不能用 sale−margin 反推）
-                        costPriceDisplay = (f.w > 0 && f.cost > 0) ? (f.cost / f.w).toFixed(2) : '-';
-                    } else if (f.w > 0 && Math.abs(marginVal) > 0.01) { const realCost = (f.sale - marginVal) / f.w; costPriceDisplay = realCost.toFixed(2); }
-                    else if (f.w > 0) { costPriceDisplay = (f.sale / f.w).toFixed(2); }
+                    // 统一口径：成本价 = 正库存实际成本 + 超卖部分按欠货加权均价折算，不再用「售价−毛利」反推
+                    if (f.w > FLOW_COST_EPS && typeof costInfo.costUnit === 'number') {
+                        costPriceDisplay = costInfo.costUnit.toFixed(2);
+                        if (costInfo.hasShort) {
+                            const tipParts = [];
+                            if (costInfo.posW > FLOW_COST_EPS) tipParts.push(`正库存 ${costInfo.posW.toFixed(2)}g × ${costInfo.posUnit.toFixed(2)} 元/g`);
+                            tipParts.push(`超卖 ${costInfo.shortW.toFixed(2)}g × 欠货加权均价 ${costInfo.shortUnitAfter.toFixed(2)} 元/g`);
+                            tipParts.push(`综合成本价 ${costInfo.costUnit.toFixed(2)} 元/g`);
+                            tipParts.push('超卖部分利润暂缓，后续补货冲销时结算');
+                            costPriceDisplay += `<span class="avg-tag" title="${escHtml(tipParts.join('｜'))}">欠</span>`;
+                        }
+                    } else {
+                        costPriceDisplay = '-';
+                    }
                 }
                 rows += `<tr class="flow-row" data-flow-id="${f.id}"><td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="flow-cb" value="${f.id}" onchange="updateFlowSelectedInfo()"></td><td class="seq-num" style="cursor:pointer;" onclick="editFlow(${f.id})">${seq}</td><td style="white-space:nowrap;font-size:12px;cursor:pointer;" onclick="editFlow(${f.id})">${escHtml(createdAt.replace('T',' ').slice(0,16))}${(lastMod && lastMod !== createdAt) ? `<span class="flow-time-sub">改 ${escHtml(lastMod.replace('T',' ').slice(0,16))}</span>` : ''}</td><td style="cursor:pointer;" onclick="editFlow(${f.id})"><b>${escHtml(f.no)}</b>${isExFlow(f) ? '<span class="ex-tag">♻</span>' : ''}</td><td style="cursor:pointer;white-space:nowrap;" onclick="editFlow(${f.id})">${flowTypeCell(f)}</td><td style="cursor:pointer;" onclick="editFlow(${f.id})">${escHtml(f.cat)}</td><td style="cursor:pointer;" onclick="editFlow(${f.id})">${escHtml(f.name)}</td><td style="cursor:pointer;" onclick="editFlow(${f.id})">${stockDisplay}</td><td style="cursor:pointer;" onclick="editFlow(${f.id})">${escHtml(unitPriceDisplay)}</td><td style="cursor:pointer;color:#8b4513;font-weight:600;" onclick="editFlow(${f.id})">${costPriceDisplay}</td><td style="cursor:pointer;" onclick="editFlow(${f.id})">${amountDisplay}</td><td style="font-size:12px;">${(cus ? `<a href="#" onclick="event.stopPropagation();filterByCustomer('${escAttr(cus)}','name'); return false;" style="color:#0066cc;text-decoration:underline;">${cus}</a>` : '') + (tel ? (cus ? '<br>' : '') + `<a href="#" onclick="event.stopPropagation();filterByCustomer('${escAttr(tel)}','tel'); return false;" style="color:#0066cc;text-decoration:underline;">${tel}</a>` : '') || '-'}</td><td class="pay-cell" style="font-size:12px;">${payTxt}</td><td>${(f.payPaid||0)>0?(f.payPaid).toFixed(2):'-'}</td><td>${remain}</td><td>${escHtml(f.note||'')}</td><td style="white-space:nowrap;"><span class="text-primary" style="cursor:pointer;font-size:12px;" onclick="event.stopPropagation();editFlow(${f.id})">修改</span><span class="text-danger" style="cursor:pointer;font-size:12px;margin-left:4px;" onclick="event.stopPropagation();confirmDeleteFlow(${f.id})">删除</span></td></tr>`;
             });
             const net = totalOutSale - totalInAmount; const remainW = totalInW - totalOutW;
-            const avgCost = totalInW > 0.001 ? totalInAmount / totalInW : 0;
-            const totalRow = `<tr class="total-row"><td colspan="7" style="text-align:right;">📊 合计</td><td style="font-weight:bold;color:${remainW>=0?'#1e7e34':'#b33c2f'};">+${totalInW.toFixed(2)} / -${totalOutW.toFixed(2)}<br><span class="margin-text">剩余 ${remainW.toFixed(2)} g</span></td><td>—</td><td style="font-weight:bold;color:#8b4513;">${avgCost > 0 ? avgCost.toFixed(2) : '-'}</td><td style="font-weight:bold;color:${net>=0?'#1e7e34':'#b33c2f'};">${net>=0?'+':''}${net.toFixed(2)} 元<br><span class="margin-text">入库 ${totalInAmount.toFixed(2)} | 出库 ${totalOutSale.toFixed(2)} | 毛利 ${totalMargin.toFixed(2)}</span></td><td>—</td><td>—</td><td style="color:#1e7e34;font-weight:700;">${totalPaid.toFixed(2)}</td><td style="color:#b33c2f;font-weight:700;font-size:14px;">💰 ${totalRemain.toFixed(2)}</td><td colspan="2"></td></tr>`;
+            const avgCost = totalCostW > 0.001 ? totalCostValue / totalCostW : 0;
+            const avgSale = totalSaleW > 0.001 ? totalSaleValue / totalSaleW : 0;
+            const totalRow = `<tr class="total-row"><td colspan="7" style="text-align:right;">📊 合计</td><td style="font-weight:bold;color:${remainW>=0?'#1e7e34':'#b33c2f'};">+${totalInW.toFixed(2)} / -${totalOutW.toFixed(2)}<br><span class="margin-text">剩余 ${remainW.toFixed(2)} g</span></td><td style="font-weight:bold;" title="售价均价：Σ(各行售价 × |克重|) ÷ Σ|克重|，与成本价合计口径一致">${avgSale > 0 ? avgSale.toFixed(2) : '-'}</td><td style="font-weight:bold;color:#8b4513;">${avgCost > 0 ? avgCost.toFixed(2) : '-'}</td><td style="font-weight:bold;color:${net>=0?'#1e7e34':'#b33c2f'};">${net>=0?'+':''}${net.toFixed(2)} 元<br><span class="margin-text">入库 ${totalInAmount.toFixed(2)} | 出库 ${totalOutSale.toFixed(2)} | 毛利 ${totalMargin.toFixed(2)}</span></td><td>—</td><td>—</td><td style="color:#1e7e34;font-weight:700;">${totalPaid.toFixed(2)}</td><td style="color:#b33c2f;font-weight:700;font-size:14px;">💰 ${totalRemain.toFixed(2)}</td><td colspan="2"></td></tr>`;
             tb.innerHTML = rows + totalRow;
             let summary = `共 ${totalItems} 条 | 入库 ${totalInW.toFixed(2)}g / ${totalInAmount.toFixed(2)}元 | 出库 ${totalOutW.toFixed(2)}g / ${totalOutSale.toFixed(2)}元 | 剩余 ${remainW.toFixed(2)}g | 净额 ${net.toFixed(2)}元`;
             if (keyword) summary += ` | 🔍 搜索: "${escHtml(keyword)}"`;
@@ -2411,6 +2565,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             D.stock.forEach(s => { if (s.cat === '抵押' && s.name) names.add(s.name); });
             return [...names].sort();
         }
+        // ★ 付息记录筛选专用：当前在抵押 + 历史已出库（仍有付息记录）的品名。
+        // 与 getMortgageNames() 分离：新增付息下拉仍只允许选当前在抵押品，
+        // 但历史付息记录必须能按品名查出来，否则出库后记录「看起来消失」。
+        function getInterestFilterNames() {
+            const names = new Set(getMortgageNames());
+            (D.interest || []).forEach(i => { if (i.mortgageName) names.add(i.mortgageName); });
+            return [...names].sort();
+        }
         function clearInterestFilters() {
             document.getElementById('interestFilterName').value = '';
             document.getElementById('interestFilterCust').value = '';
@@ -2430,14 +2592,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             const dtTo = document.getElementById('interestFilterDateTo').value;
             const nameSel = document.getElementById('interestFilterName');
             const curName = nameSel.value;
-            const mortgageNames = getMortgageNames();
+            // ★ 付息记录是已发生的历史账目：筛选下拉需覆盖「当前在抵押」+「已出库但仍有付息记录」的品名。
+            //   新增付息的下拉仍只用 getMortgageNames()（仅当前在抵押），见 showAddInterest()。
+            const mortgageNames = getInterestFilterNames();
             nameSel.innerHTML = '<option value="">全部抵押品</option>';
             mortgageNames.forEach(n => { const opt = document.createElement('option'); opt.value = n; opt.textContent = n; nameSel.appendChild(opt); });
             if (mortgageNames.includes(curName)) nameSel.value = curName;
             let items = D.interest.slice().sort((a, b) => { if (a.date !== b.date) return b.date.localeCompare(a.date); return b.id - a.id; });
-            // ★ 与品名管理统一规则：抵押品已全部出库（库存清零）后，其付息记录自动隐藏
-            const activeMortgageNames = new Set(D.stock.filter(s => s.cat === '抵押').map(s => s.name));
-            items = items.filter(i => activeMortgageNames.has(i.mortgageName));
+            // ★ 修复：不再按「当前库存」过滤付息记录。
+            //   出库只改变抵押品状态，不删除已产生的付息账目；此处必须展示全部历史记录，
+            //   统计口径与 renderDash / showProfitDetail / exportInterestXlsx 保持一致。
             if (filterName) items = items.filter(i => i.mortgageName === filterName);
             if (filterCust) { const kw = filterCust.toLowerCase(); items = items.filter(i => (i.cust || '').toLowerCase().includes(kw)); }
             if (dtFrom) items = items.filter(i => i.date && i.date >= dtFrom);
@@ -2473,7 +2637,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 const custDisplay = cust !== '-' ? `<span style="color:#0066cc;cursor:pointer;text-decoration:underline;" onclick="filterInterestByCustomer('${escAttr(cust)}')">${escHtml(cust)}</span>` : '-';
                 const mortgageFlow = D.flow.find(f => f.cat === '抵押' && f.name === item.mortgageName && f.t === 'in');
                 const principal = mortgageFlow ? mortgageFlow.total || 0 : 0; const rate = mortgageFlow ? (mortgageFlow.rate || '') : '';
-                rows += `<tr><td>${seq}</td><td style="font-size:12px;">${escHtml(dateStr)}</td><td><span class="interest-name-tag">${escHtml(item.mortgageName)}</span></td><td>${custDisplay}</td><td>${principal.toFixed(2)}</td><td>${rate ? rate + '%' : '-'}</td><td style="color:#1e7e34;font-weight:700;">${(item.amount || 0).toFixed(2)}</td><td>${escHtml(item.payMethod || '-')}</td><td style="font-size:12px;">${escHtml(item.note || '')}</td><td style="white-space:nowrap;"><span class="text-danger" style="cursor:pointer;font-size:12px;" onclick="confirmDeleteInterest(${item.id})">删除</span></td></tr>`;
+                // 历史记录保留展示，但标注「已出库」，避免与当前在抵押品混淆
+                const soldOutTag = isNameActive('抵押', item.mortgageName) ? '' : ' <span style="font-size:10px;color:#999;">（已出库）</span>';
+                rows += `<tr><td>${seq}</td><td style="font-size:12px;">${escHtml(dateStr)}</td><td><span class="interest-name-tag">${escHtml(item.mortgageName)}</span>${soldOutTag}</td><td>${custDisplay}</td><td>${principal.toFixed(2)}</td><td>${rate ? rate + '%' : '-'}</td><td style="color:#1e7e34;font-weight:700;">${(item.amount || 0).toFixed(2)}</td><td>${escHtml(item.payMethod || '-')}</td><td style="font-size:12px;">${escHtml(item.note || '')}</td><td style="white-space:nowrap;"><span class="text-danger" style="cursor:pointer;font-size:12px;" onclick="confirmDeleteInterest(${item.id})">删除</span></td></tr>`;
             });
             tb.innerHTML = rows;
             document.getElementById('interestFilterSummary').textContent = `共 ${totalItems} 条 | 总利息 ${totalInterest.toFixed(2)} 元 | 第 ${interestCurrentPage}/${totalPages} 页`;
@@ -2718,9 +2884,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             document.getElementById('inSrc').value = val; playBeep(true); autoPush(300);
             await showAlertModal('提示', '来源已添加');
         }
-        // ★ 统一过滤规则（品名管理 / 利息管理共用）：
-        // 品名"已出库（处理完成）"= 该品名曾发生过流水，但当前库存（D.stock）中已不存在 → 各列表中自动隐藏；
+        // ★ 统一过滤规则（品名管理 / 库存下拉 / 新增付息下拉共用）：
+        // 品名"已出库（处理完成）"= 该品名曾发生过流水，但当前库存（D.stock）中已不存在 → 当前业务列表中自动隐藏；
         // 仍有库存 → 正常显示；从未发生流水（手工新增、尚未使用）→ 保留显示，便于继续管理。
+        // ⚠️ 该规则只用于「当前在办业务」列表，不得用于利息管理等历史账目列表：
+        //    已产生的付息记录属于历史事实，出库后仍须保留、可查询、可统计（见 renderInterest）。
         function isNameActive(cat, name) {
             if (!cat || !name) return true;
             if (D.stock.some(s => s.cat === cat && s.name === name)) return true;
@@ -2819,11 +2987,54 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             if (nm) { const cur = nm.value; nm.innerHTML = D.cats.map(c => `<option value="${c}">${c}</option>`).join(''); if (D.cats.includes(cur)) nm.value = cur; else if (D.cats.length) nm.value = D.cats[0]; renderNames(); }
             populateFilterSelects();
         }
+        /* 流水筛选选项随日期范围动态收敛：只依赖日期，不受入库/出库页签影响 */
+        function flowFilterDateRange() {
+            const fromEl = document.getElementById('flowDtFrom');
+            const toEl = document.getElementById('flowDtTo');
+            return { from: fromEl ? fromEl.value || '' : '', to: toEl ? toEl.value || '' : '' };
+        }
+        function flowInDateRange(f, range) {
+            const day = (f.time || '').slice(0, 10);
+            if (range.from && day < range.from) return false;
+            if (range.to && day > range.to) return false;
+            return true;
+        }
+        function refreshFlowFilterOptions() {
+            const range = flowFilterDateRange();
+            // 品类：只显示所选日期范围内有「入库」流水的品类；仅出库、无入库的品类不显示
+            const catSet = new Set();
+            (D.flow || []).forEach(f => { if (f.t === 'in' && f.cat && flowInDateRange(f, range)) catSet.add(f.cat); });
+            const cats = Array.from(catSet);
+            const flowCat = document.getElementById('flowFilterCat');
+            if (flowCat) {
+                const curCat = flowCat.value;
+                flowCat.innerHTML = '<option value="">全部品类</option>';
+                cats.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.textContent = c; flowCat.appendChild(opt); });
+                // 原选中品类在新日期区间内不存在时，自动回到「全部品类」
+                flowCat.value = cats.includes(curCat) ? curCat : '';
+            }
+            refreshFlowNameOptions();
+        }
+        function refreshFlowNameOptions() {
+            const sel = document.getElementById('flowFilterName');
+            if (!sel) return;
+            const cat = document.getElementById('flowFilterCat').value;
+            const range = flowFilterDateRange();
+            const names = new Set();
+            (D.flow || []).forEach(f => {
+                if (cat && f.cat !== cat) return;
+                if (!f.name || !flowInDateRange(f, range)) return;
+                names.add(f.name);
+            });
+            const cur = sel.value;
+            const list = Array.from(names).sort();
+            sel.innerHTML = '<option value="">全部品名</option>';
+            list.forEach(name => { const opt = document.createElement('option'); opt.value = name; opt.textContent = name; sel.appendChild(opt); });
+            // 原选中品名在新日期区间/品类下不存在时，自动回到「全部品名」
+            sel.value = names.has(cur) ? cur : '';
+        }
         function populateFilterSelects() {
-            const flowCat = document.getElementById('flowFilterCat'); const curFlowCat = flowCat.value;
-            flowCat.innerHTML = '<option value="">全部品类</option>';
-            D.cats.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.textContent = c; flowCat.appendChild(opt); });
-            if (D.cats.includes(curFlowCat)) flowCat.value = curFlowCat;
+            refreshFlowFilterOptions();
             const stockCat = document.getElementById('stockFilterCat'); const curStockCat = stockCat.value;
             stockCat.innerHTML = '<option value="">全部品类</option>';
             D.cats.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.textContent = c; stockCat.appendChild(opt); });
@@ -2831,14 +3042,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             flowFilterNameChange(); stockFilterChange();
         }
         function flowFilterNameChange() {
-            const cat = document.getElementById('flowFilterCat').value;
-            const sel = document.getElementById('flowFilterName');
-            const cur = sel.value; sel.innerHTML = '<option value="">全部品名</option>';
-            const names = new Set();
-            D.names.filter(n => n.cat === cat || !cat).forEach(n => names.add(n.name));
-            D.flow.forEach(f => { if (!cat || f.cat === cat) names.add(f.name); });
-            names.forEach(name => { const opt = document.createElement('option'); opt.value = name; opt.textContent = name; sel.appendChild(opt); });
-            if ([...names].includes(cur)) sel.value = cur;
+            refreshFlowNameOptions();
             renderFlow();
         }
         async function addCat() {
@@ -4253,7 +4457,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 const s = { w: before.w, cost: before.cost, shortW: before.shortW, shortPrice: before.shortPrice };
                 if (f.t === 'in') {
                     const inUnit = (f.total + (f.fee || 0)) / f.w; let inW = f.w;
-                    if (s.shortW < 0) { const cover = Math.min(inW, -s.shortW); s.shortW += cover; if (Math.abs(s.shortW) < 0.0001) s.shortW = 0; inW -= cover; }
+                    if (s.shortW < 0) { const cover = Math.min(inW, -s.shortW); s.shortW += cover; if (Math.abs(s.shortW) < 0.0001) { s.shortW = 0; s.shortPrice = 0; } inW -= cover; }
                     if (inW > 0) { s.w += inW; s.cost += inW * inUnit; }
                 } else {
                     let outW = f.w; const up = f.sale / f.w;
@@ -4273,18 +4477,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 let unitPrice = ''; let costPrice = ''; let profitStr = '0.00'; let profitDetail = '';
                 if (f.t === 'in') {
                     const inUnit = (f.total + (f.fee || 0)) / f.w; unitPrice = inUnit.toFixed(2); 
-                    // ★ 导出：入库行的"成本价"用累计加权均价（若不可用退回本单进价）
-                    const avgAfter = (typeof f.avgCostAfter === 'number' && f.avgCostAfter > 0) ? f.avgCostAfter : inUnit;
+                    // ★ 导出：入库行的"成本价"用入库后账面均价；仍欠货时按欠货加权均价，库存归零才退回本单进价
+                    const avgAfter = after.w > 0.000001 ? after.cost / after.w
+                        : (after.shortW < -0.000001 ? after.shortPrice : inUnit);
                     costPrice = avgAfter.toFixed(2);
                     profitStr = (f.margin || 0).toFixed(2);
                     const coverW = Math.min(f.w, Math.abs(before.shortW));
                     if (coverW > 0.001) { const coverProfit = (before.shortPrice - inUnit) * coverW; const newStockW = f.w - coverW; profitDetail = `冲销 ${coverW.toFixed(2)}g × (欠货均价 ${before.shortPrice.toFixed(2)} − 本进价 ${inUnit.toFixed(2)}) = +${coverProfit.toFixed(2)}`; if (newStockW > 0.001) profitDetail += `；新增库存 ${newStockW.toFixed(2)}g 进入仓库`; }
                     else { profitDetail = `纯入库，无利润（进入库存，等出库时结算）`; }
-                    if (Math.abs(avgAfter - inUnit) > 0.005) profitDetail += `；入库后累计均价 ${avgAfter.toFixed(2)} 元/g`;
+                    if (Math.abs(avgAfter - inUnit) > 0.005) profitDetail += `；入库后账面均价 ${avgAfter.toFixed(2)} 元/g${after.shortW < -0.000001 ? '（欠货加权均价）' : ''}`;
                 } else {
-                    const up = f.sale / f.w; unitPrice = up.toFixed(2); const beforeAvgCost = before.w > 0 ? before.cost / before.w : 0; costPrice = beforeAvgCost > 0 ? beforeAvgCost.toFixed(2) : '-'; profitStr = (f.margin || 0).toFixed(2);
-                    const consumedPos = Math.max(0, Math.min(f.w, before.w)); const shortPart = Math.max(0, f.w - consumedPos); const profitOnPos = consumedPos * (up - beforeAvgCost);
-                    const parts = []; if (consumedPos > 0.001) parts.push(`正库存 ${consumedPos.toFixed(2)}g × (${up.toFixed(2)} − ${beforeAvgCost.toFixed(2)}) = +${profitOnPos.toFixed(2)}`); if (shortPart > 0.001) parts.push(`超卖 ${shortPart.toFixed(2)}g（无成本，利润 0）`); if (parts.length === 0) parts.push(`无正库存可消耗，利润 0`); profitDetail = parts.join('；');
+                    const up = f.sale / f.w; unitPrice = up.toFixed(2);
+                    const beforeAvgCost = before.w > 0 ? before.cost / before.w : 0;
+                    const consumedPos = Math.max(0, Math.min(f.w, before.w)); const shortPart = Math.max(0, f.w - consumedPos);
+                    const shortUnitForCost = shortPart > 0.000001 ? (after.shortPrice || 0) : 0;
+                    const compositeUnit = f.w > 0.000001 ? (consumedPos * beforeAvgCost + shortPart * shortUnitForCost) / f.w : 0;
+                    costPrice = f.w > 0.000001 ? compositeUnit.toFixed(2) : '-'; profitStr = (f.margin || 0).toFixed(2);
+                    const profitOnPos = consumedPos * (up - beforeAvgCost);
+                    const parts = []; if (consumedPos > 0.001) parts.push(`正库存 ${consumedPos.toFixed(2)}g × (${up.toFixed(2)} − ${beforeAvgCost.toFixed(2)}) = +${profitOnPos.toFixed(2)}`); if (shortPart > 0.001) parts.push(`超卖 ${shortPart.toFixed(2)}g × 欠货加权均价 ${shortUnitForCost.toFixed(2)} 元/g（利润暂缓，补货冲销时结算）`); if (parts.length === 0) parts.push(`无正库存可消耗，利润 0`); profitDetail = parts.join('；');
                 }
                 const amount = f.t === 'in' ? f.total : f.sale; const amountStr = (amount || 0).toFixed(2); const paid = (f.payPaid || 0).toFixed(2); const remain = (f.payRemain || 0).toFixed(2);
                 let payDetail = ''; if (f.payDetail && f.payDetail.length) payDetail = f.payDetail.map(p => p.ch + '¥' + (p.amt || 0).toFixed(2)).join(';');
@@ -4381,7 +4591,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 const s = { w: before.w, cost: before.cost, shortW: before.shortW, shortPrice: before.shortPrice };
                 if (f.t === 'in') {
                     const inUnit = (f.total + (f.fee || 0)) / f.w; let inW = f.w;
-                    if (s.shortW < 0) { const cover = Math.min(inW, -s.shortW); s.shortW += cover; if (Math.abs(s.shortW) < 0.0001) s.shortW = 0; inW -= cover; }
+                    if (s.shortW < 0) { const cover = Math.min(inW, -s.shortW); s.shortW += cover; if (Math.abs(s.shortW) < 0.0001) { s.shortW = 0; s.shortPrice = 0; } inW -= cover; }
                     if (inW > 0) { s.w += inW; s.cost += inW * inUnit; }
                 } else {
                     let outW = f.w; const up = f.sale / f.w;
@@ -4400,16 +4610,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                 let unitPrice = ''; let costPrice = ''; let profitStr = '0.00'; let profitDetail = '';
                 if (f.t === 'in') {
                     const inUnit = (f.total + (f.fee || 0)) / f.w; unitPrice = inUnit.toFixed(2);
-                    const avgAfter = (typeof f.avgCostAfter === 'number' && f.avgCostAfter > 0) ? f.avgCostAfter : inUnit;
+                    // 入库后账面均价：仍欠货时按欠货加权均价，不再回退成本单进价
+                    const avgAfter = after.w > 0.000001 ? after.cost / after.w
+                        : (after.shortW < -0.000001 ? after.shortPrice : inUnit);
                     costPrice = avgAfter.toFixed(2);
                     profitStr = (f.margin || 0).toFixed(2);
                     const coverW = Math.min(f.w, Math.abs(before.shortW));
                     if (coverW > 0.001) { const coverProfit = (before.shortPrice - inUnit) * coverW; const newStockW = f.w - coverW; profitDetail = `冲销 ${coverW.toFixed(2)}g × (欠货均价 ${before.shortPrice.toFixed(2)} − 本进价 ${inUnit.toFixed(2)}) = +${coverProfit.toFixed(2)}`; if (newStockW > 0.001) profitDetail += `；新增库存 ${newStockW.toFixed(2)}g 进入仓库`; }
                     else { profitDetail = `纯入库，无利润`; }
                 } else {
-                    const up = f.sale / f.w; unitPrice = up.toFixed(2); const beforeAvgCost = before.w > 0 ? before.cost / before.w : 0; costPrice = beforeAvgCost > 0 ? beforeAvgCost.toFixed(2) : '-'; profitStr = (f.margin || 0).toFixed(2);
-                    const consumedPos = Math.max(0, Math.min(f.w, before.w)); const shortPart = Math.max(0, f.w - consumedPos); const profitOnPos = consumedPos * (up - beforeAvgCost);
-                    const parts = []; if (consumedPos > 0.001) parts.push(`正库存 ${consumedPos.toFixed(2)}g × (${up.toFixed(2)} − ${beforeAvgCost.toFixed(2)}) = +${profitOnPos.toFixed(2)}`); if (shortPart > 0.001) parts.push(`超卖 ${shortPart.toFixed(2)}g（无成本，利润 0）`); if (parts.length === 0) parts.push(`无正库存，利润 0`); profitDetail = parts.join('；');
+                    const up = f.sale / f.w; unitPrice = up.toFixed(2);
+                    const beforeAvgCost = before.w > 0 ? before.cost / before.w : 0;
+                    const consumedPos = Math.max(0, Math.min(f.w, before.w)); const shortPart = Math.max(0, f.w - consumedPos);
+                    const shortUnitForCost = shortPart > 0.000001 ? (after.shortPrice || 0) : 0;
+                    const compositeUnit = f.w > 0.000001 ? (consumedPos * beforeAvgCost + shortPart * shortUnitForCost) / f.w : 0;
+                    costPrice = f.w > 0.000001 ? compositeUnit.toFixed(2) : '-'; profitStr = (f.margin || 0).toFixed(2);
+                    const profitOnPos = consumedPos * (up - beforeAvgCost);
+                    const parts = []; if (consumedPos > 0.001) parts.push(`正库存 ${consumedPos.toFixed(2)}g × (${up.toFixed(2)} − ${beforeAvgCost.toFixed(2)}) = +${profitOnPos.toFixed(2)}`); if (shortPart > 0.001) parts.push(`超卖 ${shortPart.toFixed(2)}g × 欠货加权均价 ${shortUnitForCost.toFixed(2)} 元/g（利润暂缓，补货冲销时结算）`); if (parts.length === 0) parts.push(`无正库存，利润 0`); profitDetail = parts.join('；');
                 }
                 const amount = f.t === 'in' ? f.total : f.sale; const amountStr = (amount || 0).toFixed(2); const customer = f.t === 'in' ? f.cus : f.buyer;
                 let payDetail = ''; if (f.payDetail && f.payDetail.length) payDetail = f.payDetail.map(p => p.ch + '¥' + (p.amt || 0).toFixed(2)).join(';');
@@ -4889,17 +5106,21 @@ function buildArchiveExcel(flows, cutoffDate) {
         var costPrice = '-';
         if (f.t === 'in') {
             var inUnit = (f.total + (f.fee || 0)) / f.w;
-            costPrice = inUnit;
             var inW = f.w;
-            if (state.shortW < 0) { var cover = Math.min(inW, -state.shortW); state.shortW += cover; if (Math.abs(state.shortW) < 0.0001) state.shortW = 0; inW -= cover; }
+            if (state.shortW < 0) { var cover = Math.min(inW, -state.shortW); state.shortW += cover; if (Math.abs(state.shortW) < 0.0001) { state.shortW = 0; state.shortPrice = 0; } inW -= cover; }
             if (inW > 0) { state.w += inW; state.cost += inW * inUnit; }
+            costPrice = state.w > 0.000001 ? state.cost / state.w
+                      : (state.shortW < -0.000001 ? state.shortPrice : inUnit);
         } else {
             var up = f.sale / f.w;
             var beforeAvgCost = state.w > 0 ? state.cost / state.w : 0;
-            costPrice = beforeAvgCost > 0 ? beforeAvgCost : '-';
+            var originalW = f.w;
             var outW = f.w;
-            if (state.w > 0) { var consume = Math.min(outW, state.w); var ac = state.cost / state.w; state.w -= consume; state.cost -= ac * consume; outW -= consume; }
+            var posCost = 0;
+            if (state.w > 0) { var consume = Math.min(outW, state.w); var ac = state.cost / state.w; posCost = ac * consume; state.w -= consume; state.cost -= ac * consume; outW -= consume; }
             if (outW > 0) { if (state.shortW === 0) { state.shortW = -outW; state.shortPrice = up; } else { var osc = state.shortW * state.shortPrice; var nsc = -outW * up; var tsw = state.shortW - outW; state.shortPrice = (osc + nsc) / tsw; state.shortW = tsw; } }
+            var shortUnitForCost = outW > 0.000001 ? state.shortPrice : 0;
+            costPrice = originalW > 0.000001 ? (posCost + outW * shortUnitForCost) / originalW : '-';
         }
         var afterW = state.w + state.shortW;
         return { f: f, beforeW: beforeW, afterW: afterW, costPrice: costPrice };
