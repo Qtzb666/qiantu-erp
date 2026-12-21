@@ -3125,13 +3125,45 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             saveData(); renderCust();
             showErrorToast(`✅ 已去重 ${removed} 条客户`, 'success'); playBeep(true);
         }
+        /* ===== 修复：客户判重规则统一（方案一） =====
+           问题：旧逻辑把"电话相同"当作同一客户，用户把公司名填进电话栏做标签时，
+                 同公司多人共用一个"电话"值，导致新增客户被误判为已存在而覆盖旧客户。
+           修复：电话只有在"看起来是真手机号/座机号"时才参与判重；
+                 公司名这类文字（含中文、非数字）不再作为判重依据，改用姓名判重。
+           说明：isPhoneLike 只认「7 位以上的纯数字（可含 + - 空格 括号）」为电话号码；
+                 含中文/字母的一律视为标签文本，不参与电话判重。 */
+        function isPhoneLike(v) {
+            const s = String(v == null ? '' : v).trim();
+            if (!s) return false;
+            if (!/^[\d+\-\s()]+$/.test(s)) return false;   // 含中文/字母 → 不是电话
+            const digits = s.replace(/\D/g, '');
+            return digits.length >= 7;                       // 数字太少 → 不是电话
+        }
+        function findDupCust(name, tel, idNo) {
+            name = (name || '').trim(); tel = (tel || '').trim(); idNo = (idNo || '').trim();
+            const telValid = isPhoneLike(tel);
+            const idValid = !!idNo;
+            return D.cust.find(c => {
+                // 真电话相同（双方都得是真号码，避免"公司名==公司名"误命中）
+                if (telValid && isPhoneLike(c.tel) && c.tel === tel) return true;
+                // 身份证相同
+                if (idValid && c.idNo && c.idNo === idNo) return true;
+                // 姓名相同：仅在双方都没有可用于判重的电话时，才用姓名兜底
+                // （这样同名但不同手机号的两个人不会被合并）
+                if (name && c.name === name) {
+                    const bothHavePhone = isPhoneLike(tel) && isPhoneLike(c.tel);
+                    if (!bothHavePhone) return true;
+                }
+                return false;
+            });
+        }
         async function addCust() {
             const name = document.getElementById('custName').value.trim();
             const tel = document.getElementById('custTel').value.trim();
             const idNo = document.getElementById('custId').value.trim();
             const note = document.getElementById('custNote').value.trim();
             if (!name && !tel) { playBeep(false); await showAlertModal('提示', '请至少填写姓名或电话'); return; }
-            let exist = D.cust.find(c => (name && c.name === name && (!tel || c.tel === tel)) || (tel && c.tel === tel) || (idNo && c.idNo === idNo));
+            let exist = findDupCust(name, tel, idNo);
             if (exist) { if (name) exist.name = name; if (tel) exist.tel = tel; if (idNo) exist.idNo = idNo; if (note) exist.note = note; }
             else { D.cust.push({ id: genId(), name, tel: tel || '', idNo: idNo || '', note: note || '' }); }
             saveData();
@@ -3184,7 +3216,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
                         const idNo = (row['身份证'] || '').toString().trim();
                         const note = (row['备注'] || '').toString().trim();
                         if (!name && !tel) return;
-                        let exist = D.cust.find(c => (name && c.name === name && (!tel || c.tel === tel)) || (tel && c.tel === tel) || (idNo && c.idNo === idNo));
+                        let exist = findDupCust(name, tel, idNo);
                         if (exist) { if (name) exist.name = name; if (tel) exist.tel = tel; if (idNo) exist.idNo = idNo; if (note) exist.note = note; updated++; }
                         else { D.cust.push({ id: genId(), name, tel, idNo, note }); added++; }
                     });
@@ -3315,11 +3347,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             tel = (tel || '').trim();
             idNo = (idNo || '').trim();
             if (!name && !tel && !idNo) return;
-            let exist = D.cust.find(c =>
-                (tel && c.tel && c.tel === tel) ||
-                (idNo && c.idNo && c.idNo === idNo) ||
-                (name && c.name === name && (!c.tel || !tel || c.tel === tel))
-            );
+            let exist = findDupCust(name, tel, idNo);
             if (exist) {
                 let changed = false;
                 if (name && !exist.name) { exist.name = name; changed = true; }
